@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zee5 Push Campaign Portal</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #f4f6fa;
+      min-height: 100vh;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 40px 16px 60px;
+    }
+
+    .wrapper { width: 100%; max-width: 660px; }
+
+    /* Header */
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .header .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 11px;
+      color: #16a34a;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .header .badge .dot {
+      width: 7px; height: 7px;
+      background: #16a34a;
+      border-radius: 50%;
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.7); }
+    }
+    .header h1 {
+      font-size: 26px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+    .header h1 span {
+      background: linear-gradient(135deg, #e8531d, #f59e0b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .header p {
+      margin-top: 6px;
+      color: #94a3b8;
+      font-size: 14px;
+    }
+
+    /* Card */
+    .card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    }
+
+    /* Section label */
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      margin-bottom: 16px;
+      margin-top: 28px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-label:first-of-type { margin-top: 0; }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #f1f5f9;
+    }
+
+    /* Fields */
+    .field { margin-bottom: 16px; }
+    .field label {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+    .field label .required { color: #ef4444; font-size: 14px; line-height: 1; }
+    .field label .hint {
+      font-weight: 400;
+      color: #94a3b8;
+      font-size: 12px;
+      margin-left: auto;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      color: #1e293b;
+      font-size: 14px;
+      padding: 10px 13px;
+      transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
+      outline: none;
+      font-family: inherit;
+    }
+    .field input::placeholder,
+    .field textarea::placeholder { color: #cbd5e1; }
+    .field input:focus,
+    .field textarea:focus {
+      border-color: #e8531d;
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(232, 83, 29, 0.08);
+    }
+    .field input.error,
+    .field textarea.error {
+      border-color: #ef4444;
+      background: #fff5f5;
+    }
+    .field input.error:focus,
+    .field textarea.error:focus {
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.08);
+    }
+    .field textarea { resize: vertical; min-height: 76px; }
+    .field-error {
+      font-size: 12px;
+      color: #ef4444;
+      margin-top: 5px;
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+    .field-error.show { display: flex; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    /* Preview */
+    .preview-box {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .preview-img-wrap {
+      width: 52px; height: 52px;
+      border-radius: 8px;
+      background: #e2e8f0;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      overflow: hidden;
+    }
+    .preview-img-wrap img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+      display: none;
+    }
+    .p-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 3px;
+    }
+    .p-body { font-size: 12px; color: #64748b; }
+    .p-empty { color: #cbd5e1; font-style: italic; }
+
+    /* API Error Banner */
+    .api-error-banner {
+      display: none;
+      margin-top: 20px;
+      background: #fff5f5;
+      border: 1.5px solid #fecaca;
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .api-error-banner.show { display: block; }
+    .api-error-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .api-error-icon {
+      width: 20px; height: 20px;
+      background: #ef4444;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .api-error-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #dc2626;
+    }
+    .api-error-msg {
+      font-size: 13px;
+      color: #7f1d1d;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+    .api-error-detail {
+      background: #fff;
+      border: 1px solid #fecaca;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-family: 'Courier New', monospace;
+      color: #7f1d1d;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+
+    /* Success Banner */
+    .api-success-banner {
+      display: none;
+      margin-top: 20px;
+      background: #f0fdf4;
+      border: 1.5px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .api-success-banner.show { display: block; }
+    .api-success-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .api-success-icon {
+      width: 20px; height: 20px;
+      background: #16a34a;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .api-success-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #15803d;
+    }
+    .api-success-meta {
+      font-size: 13px;
+      color: #166534;
+    }
+    .api-success-meta span {
+      font-weight: 600;
+      background: #dcfce7;
+      padding: 1px 7px;
+      border-radius: 4px;
+      font-family: monospace;
+    }
+
+    /* Submit button */
+    .submit-btn {
+      width: 100%;
+      margin-top: 24px;
+      padding: 13px;
+      background: linear-gradient(135deg, #e8531d, #f59e0b);
+      border: none;
+      border-radius: 10px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s, box-shadow 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      letter-spacing: 0.2px;
+      box-shadow: 0 4px 14px rgba(232, 83, 29, 0.3);
+    }
+    .submit-btn:hover { opacity: 0.92; box-shadow: 0 6px 20px rgba(232, 83, 29, 0.4); }
+    .submit-btn:active { transform: scale(0.99); }
+    .submit-btn:disabled { opacity: 0.55; cursor: not-allowed; box-shadow: none; }
+    .spinner {
+      width: 17px; height: 17px;
+      border: 2px solid rgba(255,255,255,0.35);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.65s linear infinite;
+      display: none;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Payload preview */
+    .payload-preview {
+      margin-top: 20px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .payload-toggle {
+      width: 100%;
+      background: none;
+      border: none;
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .payload-toggle:hover { background: #f1f5f9; }
+    .payload-toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .payload-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #f59e0b;
+      flex-shrink: 0;
+    }
+    .payload-badge {
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 10px;
+      letter-spacing: 0.5px;
+    }
+    .payload-chevron {
+      color: #94a3b8;
+      font-size: 13px;
+      transition: transform 0.2s;
+    }
+    .payload-chevron.open { transform: rotate(180deg); }
+    .payload-body {
+      display: none;
+      border-top: 1.5px solid #e2e8f0;
+      position: relative;
+    }
+    .payload-body.open { display: block; }
+    .payload-copy {
+      position: absolute;
+      top: 10px; right: 12px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.15s, color 0.15s;
+    }
+    .payload-copy:hover { background: #f1f5f9; color: #1e293b; }
+    .payload-copy.copied { color: #16a34a; border-color: #bbf7d0; background: #f0fdf4; }
+    .payload-code {
+      padding: 14px 16px;
+      font-size: 12px;
+      font-family: 'Courier New', monospace;
+      color: #334155;
+      white-space: pre;
+      overflow-x: auto;
+      line-height: 1.6;
+      max-height: 340px;
+      overflow-y: auto;
+    }
+
+    /* Estimate toggle row */
+    .estimate-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 13px 16px;
+      margin-top: 24px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+      user-select: none;
+    }
+    .estimate-row:hover { background: #f1f5f9; }
+    .estimate-row.active {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+    .estimate-row-left { display: flex; flex-direction: column; gap: 2px; }
+    .estimate-row-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .estimate-row.active .estimate-row-title { color: #1d4ed8; }
+    .estimate-row-desc {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    /* Toggle switch */
+    .toggle-switch {
+      position: relative;
+      width: 40px; height: 22px;
+      flex-shrink: 0;
+    }
+    .toggle-switch input { display: none; }
+    .toggle-track {
+      position: absolute; inset: 0;
+      background: #cbd5e1;
+      border-radius: 11px;
+      transition: background 0.2s;
+    }
+    .toggle-thumb {
+      position: absolute;
+      top: 3px; left: 3px;
+      width: 16px; height: 16px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+      transition: transform 0.2s;
+    }
+    .toggle-switch input:checked ~ .toggle-track { background: #2563eb; }
+    .toggle-switch input:checked ~ .toggle-thumb { transform: translateX(18px); }
+
+    /* Estimate result banner */
+    .estimate-banner {
+      display: none;
+      margin-top: 20px;
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .estimate-banner.show { display: block; }
+    .estimate-banner-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .estimate-banner-icon {
+      width: 20px; height: 20px;
+      background: #2563eb;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .estimate-banner-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #1e40af;
+    }
+    .estimate-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+    }
+    .estimate-stat {
+      background: #fff;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+    }
+    .estimate-stat-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: #1d4ed8;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .estimate-stat-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    /* Button in estimate mode */
+    .submit-btn.estimate-mode {
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+    }
+    .submit-btn.estimate-mode:hover {
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+  </style>
+</head>
+<body>
+<div class="wrapper">
+  <div class="header">
+    <div class="badge"><span class="dot"></span> FIFA World Cup 2026</div>
+    <h1>Zee5 <span>Push Campaign</span> Portal</h1>
+    <p>Send live match alerts instantly via CleverTap</p>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Campaign Content</div>
+
+    <div class="field">
+      <label>Campaign Name <span class="required">*</span></label>
+      <input type="text" id="campaignName" placeholder="e.g. MEX VS RSA — Live Now" />
+      <div class="field-error" id="err-campaignName">⚠ Campaign name is required</div>
+    </div>
+
+    <div class="field">
+      <label>Title <span class="required">*</span></label>
+      <input type="text" id="title" placeholder="e.g. MEX VS RSA starts in 30 minutes!!" oninput="updatePreview()" />
+      <div class="field-error" id="err-title">⚠ Title is required</div>
+    </div>
+
+    <div class="field">
+      <label>Body <span class="required">*</span></label>
+      <textarea id="body" placeholder="e.g. It's Kick off time!" oninput="updatePreview()"></textarea>
+      <div class="field-error" id="err-body">⚠ Body is required</div>
+    </div>
+
+    <div class="field">
+      <label>Image URL <span class="hint">optional</span></label>
+      <input type="url" id="imageUrl" placeholder="https://cdn.example.com/banner.jpg" oninput="updatePreviewImage()" />
+    </div>
+
+    <div class="section-label">Targeting</div>
+
+    <div class="field">
+      <label>Segment ID <span class="required">*</span></label>
+      <input type="text" id="segmentId" placeholder="e.g. 1779359153" />
+      <div class="field-error" id="err-segmentId">⚠ Segment ID is required</div>
+    </div>
+
+    <div class="section-label">Notification Config</div>
+
+    <div class="field">
+      <label>Deep Link <span class="required">*</span></label>
+      <input type="text" id="deepLink" placeholder="zee5://www.zee5.com/sports/..." />
+      <div class="field-error" id="err-deepLink">⚠ Deep link is required</div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <label>Collapse Key <span class="hint">optional</span></label>
+        <input type="text" id="collapseKey" placeholder="e.g. 12" />
+      </div>
+    </div>
+
+    <!-- Preview -->
+    <div class="section-label" style="margin-top:28px">Notification Preview</div>
+    <div class="preview-box">
+      <div class="preview-img-wrap" id="previewImgWrap">
+        ⚽
+        <img id="previewImg" src="" alt="" />
+      </div>
+      <div>
+        <div class="p-title" id="previewTitle"><span class="p-empty">Notification title</span></div>
+        <div class="p-body" id="previewBody"><span class="p-empty">Notification body</span></div>
+      </div>
+    </div>
+
+    <!-- Estimate Only Toggle -->
+    <div class="estimate-row" id="estimateRow" onclick="toggleEstimateMode()">
+      <div class="estimate-row-left">
+        <div class="estimate-row-title">📊 Estimate Only</div>
+        <div class="estimate-row-desc">Check how many users qualify before sending</div>
+      </div>
+      <label class="toggle-switch" onclick="event.stopPropagation()">
+        <input type="checkbox" id="estimateToggle" onchange="toggleEstimateMode()" />
+        <div class="toggle-track"></div>
+        <div class="toggle-thumb"></div>
+      </label>
+    </div>
+
+    <button class="submit-btn" id="submitBtn" onclick="submitCampaign()">
+      <span class="spinner" id="spinner"></span>
+      <span id="btnText">🚀 Launch Campaign</span>
+    </button>
+
+    <!-- Estimate Banner -->
+    <div class="estimate-banner" id="estimateBanner">
+      <div class="estimate-banner-header">
+        <div class="estimate-banner-icon">📊</div>
+        <div class="estimate-banner-title">Estimated Reach</div>
+      </div>
+      <div class="estimate-stats" id="estimateStats"></div>
+    </div>
+
+    <!-- Success Banner -->
+    <div class="api-success-banner" id="successBanner">
+      <div class="api-success-header">
+        <div class="api-success-icon">✓</div>
+        <div class="api-success-title">Campaign launched successfully!</div>
+      </div>
+      <div class="api-success-meta" id="successMeta"></div>
+    </div>
+
+    <!-- Payload Preview (temp testing) -->
+    <div class="payload-preview">
+      <button class="payload-toggle" onclick="togglePayload()">
+        <div class="payload-toggle-left">
+          <span class="payload-dot"></span>
+          Request Payload
+          <span class="payload-badge">TESTING ONLY</span>
+        </div>
+        <span class="payload-chevron" id="payloadChevron">▼</span>
+      </button>
+      <div class="payload-body" id="payloadBody">
+        <button class="payload-copy" id="copyBtn" onclick="copyPayload()">Copy</button>
+        <div class="payload-code" id="payloadCode">Fill in the form to see the payload</div>
+      </div>
+    </div>
+
+    <!-- Error Banner -->
+    <div class="api-error-banner" id="errorBanner">
+      <div class="api-error-header">
+        <div class="api-error-icon">!</div>
+        <div class="api-error-title" id="errorTitle">Campaign failed</div>
+      </div>
+      <div class="api-error-msg" id="errorMsg"></div>
+      <div class="api-error-detail" id="errorDetail"></div>
+    </div>
+  </div>
+
+  <div class="footer">Powered by CleverTap · Zee5 Internal Tool</div>
+</div>
+
+<script>
+  // --- Estimate mode toggle ---
+  function toggleEstimateMode() {
+    const checkbox = document.getElementById('estimateToggle');
+    const row      = document.getElementById('estimateRow');
+    const btn      = document.getElementById('submitBtn');
+    const btnText  = document.getElementById('btnText');
+
+    // If click came from the row (not checkbox), flip the checkbox
+    if (document.activeElement !== checkbox) {
+      checkbox.checked = !checkbox.checked;
+    }
+
+    const on = checkbox.checked;
+    row.classList.toggle('active', on);
+    btn.classList.toggle('estimate-mode', on);
+    btnText.textContent = on ? '📊 Get Estimate' : '🚀 Launch Campaign';
+    hideBanners();
+    refreshPayload();
+  }
+
+  function isEstimateMode() {
+    return document.getElementById('estimateToggle').checked;
+  }
+
+  // --- Payload preview ---
+  function buildPayload(forDisplay = false) {
+    const get = id => document.getElementById(id).value.trim();
+    const imageUrl    = get('imageUrl');
+    const collapseKey = get('collapseKey');
+    const deepLink    = get('deepLink');
+    const estimateOnly = isEstimateMode();
+    const payload = {
+      name: get('campaignName') || (forDisplay ? '<campaign name>' : ''),
+      ...(estimateOnly && { estimate_only: true }),
+      target_mode: "push",
+      segment: get('segmentId') || (forDisplay ? '<segment id>' : ''),
+      respect_frequency_caps: false,
+      ttl: { ttl_type: "relative", value: 60 },
+      content: {
+        title: get('title') || (forDisplay ? '<title>' : ''),
+        body: get('body') || (forDisplay ? '<body>' : ''),
+        platform_specific: {
+          ios: {
+            "mutable-content": "true",
+            deep_link: deepLink || (forDisplay ? '<deep link>' : ''),
+            sound_file: "example.caf",
+            badge_count: 1,
+            ...(imageUrl     && { background_image: imageUrl }),
+            ...(collapseKey  && { ios_collapse: collapseKey })
+          },
+          android: {
+            wzrk_cid: "FIFA",
+            default_sound: true,
+            deep_link: deepLink || (forDisplay ? '<deep link>' : ''),
+            ...(imageUrl     && { background_image: imageUrl }),
+            ...(collapseKey  && { android_collapse: collapseKey })
+          }
+        }
+      },
+      devices: ["android", "ios"],
+      when: { type: "now", delivery_timezone: "account" }
+    };
+    return payload;
+  }
+
+  function refreshPayload() {
+    const body = document.getElementById('payloadBody');
+    if (body.classList.contains('open')) {
+      document.getElementById('payloadCode').textContent = JSON.stringify(buildPayload(true), null, 2);
+    }
+  }
+
+  function togglePayload() {
+    const body    = document.getElementById('payloadBody');
+    const chevron = document.getElementById('payloadChevron');
+    const isOpen  = body.classList.toggle('open');
+    chevron.classList.toggle('open', isOpen);
+    if (isOpen) {
+      document.getElementById('payloadCode').textContent = JSON.stringify(buildPayload(true), null, 2);
+    }
+  }
+
+  function copyPayload() {
+    const text = document.getElementById('payloadCode').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+
+  // Refresh payload live when any field changes
+  document.addEventListener('input', refreshPayload);
+
+  // --- Preview ---
+  function updatePreview() {
+    const title = document.getElementById('title').value.trim();
+    const body  = document.getElementById('body').value.trim();
+    document.getElementById('previewTitle').innerHTML =
+      title ? `<strong>${esc(title)}</strong>` : '<span class="p-empty">Notification title</span>';
+    document.getElementById('previewBody').innerHTML =
+      body ? esc(body) : '<span class="p-empty">Notification body</span>';
+  }
+
+  function updatePreviewImage() {
+    const url = document.getElementById('imageUrl').value.trim();
+    const img  = document.getElementById('previewImg');
+    const wrap = document.getElementById('previewImgWrap');
+    if (url) {
+      img.src = url;
+      img.style.display = 'block';
+      wrap.style.fontSize = '0';
+    } else {
+      img.style.display = 'none';
+      wrap.style.fontSize = '22px';
+    }
+  }
+
+  function esc(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // --- Validation ---
+  const required = ['campaignName','title','body','segmentId','deepLink'];
+
+  function clearErrors() {
+    required.forEach(id => {
+      document.getElementById(id).classList.remove('error');
+      document.getElementById('err-' + id).classList.remove('show');
+    });
+    hideBanners();
+  }
+
+  function hideBanners() {
+    document.getElementById('successBanner').classList.remove('show');
+    document.getElementById('errorBanner').classList.remove('show');
+    document.getElementById('estimateBanner').classList.remove('show');
+  }
+
+  function validate() {
+    let ok = true;
+    required.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el.value.trim()) {
+        el.classList.add('error');
+        document.getElementById('err-' + id).classList.add('show');
+        ok = false;
+      } else {
+        el.classList.remove('error');
+        document.getElementById('err-' + id).classList.remove('show');
+      }
+    });
+    return ok;
+  }
+
+  // Clear field error on input
+  required.forEach(id => {
+    document.getElementById(id).addEventListener('input', () => {
+      const el = document.getElementById(id);
+      if (el.value.trim()) {
+        el.classList.remove('error');
+        document.getElementById('err-' + id).classList.remove('show');
+      }
+    });
+  });
+
+  // --- Loading state ---
+  function setLoading(on) {
+    document.getElementById('submitBtn').disabled = on;
+    document.getElementById('spinner').style.display = on ? 'block' : 'none';
+    if (on) {
+      document.getElementById('btnText').textContent = isEstimateMode() ? 'Estimating…' : 'Launching…';
+    } else {
+      document.getElementById('btnText').textContent = isEstimateMode() ? '📊 Get Estimate' : '🚀 Launch Campaign';
+    }
+  }
+
+  // --- Show estimate results ---
+  function showEstimate(data) {
+    hideBanners();
+    const estimates = data.estimates || data.estimate || {};
+    const fmt = n => (n == null ? '—' : Number(n).toLocaleString());
+
+    // Try common CleverTap response shapes
+    const total   = estimates.total   ?? estimates.Total   ?? data.total   ?? null;
+    const android = estimates.android ?? estimates.Android ?? data.android ?? null;
+    const ios     = estimates.ios     ?? estimates.iOS     ?? estimates.ios ?? data.ios ?? null;
+
+    const stats = [
+      { label: 'Total',   value: fmt(total) },
+      { label: 'Android', value: fmt(android) },
+      { label: 'iOS',     value: fmt(ios) },
+    ];
+
+    document.getElementById('estimateStats').innerHTML = stats.map(s => `
+      <div class="estimate-stat">
+        <div class="estimate-stat-value">${s.value}</div>
+        <div class="estimate-stat-label">${s.label}</div>
+      </div>
+    `).join('');
+
+    document.getElementById('estimateBanner').classList.add('show');
+    document.getElementById('estimateBanner').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // --- Error display ---
+  const CT_ERRORS = {
+    401: 'Authentication failed. Check your Account ID and Passcode.',
+    403: 'Access denied. Your credentials may not have permission for this action.',
+    404: 'API endpoint not found. The campaign API URL may have changed.',
+    429: 'Too many requests. You have been rate-limited by CleverTap — please wait before retrying.',
+    500: 'CleverTap server error. The service may be temporarily unavailable.',
+    503: 'CleverTap service unavailable. Please try again in a few minutes.',
+  };
+
+  function showError(title, msg, detail) {
+    hideBanners();
+    document.getElementById('errorTitle').textContent = title;
+    document.getElementById('errorMsg').textContent   = msg;
+    document.getElementById('errorDetail').textContent = detail || '';
+    document.getElementById('errorBanner').classList.add('show');
+    document.getElementById('errorBanner').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function showSuccess(data) {
+    hideBanners();
+    const meta = document.getElementById('successMeta');
+    const parts = [];
+    if (data.id)     parts.push(`Target ID: <span>${data.id}</span>`);
+    if (data.status) parts.push(`Status: <span>${data.status}</span>`);
+    meta.innerHTML = parts.join(' &nbsp;·&nbsp; ') || 'Campaign is live!';
+    document.getElementById('successBanner').classList.add('show');
+    document.getElementById('successBanner').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // --- Submit ---
+  async function submitCampaign() {
+    clearErrors();
+    if (!validate()) return;
+
+    const estimateMode = isEstimateMode();
+    const payload = buildPayload();
+
+    setLoading(true);
+
+    try {
+      const res = await fetch('https://in1.api.clevertap.com/1/targets/create.json', {
+        method: 'POST',
+        headers: {
+          'X-CleverTap-Account-Id': 'TEST-6K7-W6W-7W6Z',
+          'X-CleverTap-Passcode':   'WHQ-QIE-ISUL',
+          'Content-Type':           'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      let data = {};
+      try { data = await res.json(); } catch (_) {}
+
+      if (res.ok && (data.status === 'success' || res.status === 200)) {
+        if (estimateMode) {
+          showEstimate(data);
+        } else {
+          showSuccess(data);
+        }
+      } else {
+        const httpMsg   = CT_ERRORS[res.status] || `Unexpected HTTP ${res.status} response from CleverTap.`;
+        const apiMsg    = data.status_code_description || data.error || data.message || data.status || '';
+        const userMsg   = apiMsg || httpMsg;
+        const rawDetail = Object.keys(data).length
+          ? JSON.stringify(data, null, 2)
+          : `HTTP ${res.status} ${res.statusText}`;
+
+        showError(
+          estimateMode ? `Error ${res.status}: Estimate failed` : `Error ${res.status}: Campaign not launched`,
+          userMsg,
+          rawDetail
+        );
+      }
+    } catch (err) {
+      const isCors = err instanceof TypeError;
+      showError(
+        'Network error — request did not reach CleverTap',
+        isCors
+          ? 'This is likely a CORS block. Browsers prevent direct calls to third-party APIs. Host this portal on a server or route requests through a backend proxy to fix this.'
+          : `Unexpected error: ${err.message}`,
+        'Payload that would have been sent:\n\n' + JSON.stringify(payload, null, 2)
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+</script>
+</body>
+</html>
